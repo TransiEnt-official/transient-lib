@@ -80,14 +80,14 @@ model VolumeRealGas_L4 "A 1D tube-shaped control volume considering one-phase he
     input ClaRa.Basics.Units.HeatFlowRate Q_flow[N_wall] if showExpertSummary "Heat flows through wall segments" annotation (Dialog);
   end Wall_L4;
 
-  model Inlet
+  connector Inlet
     extends ClaRa.Basics.Records.FlangeVLE;
     parameter TILMedia.VLEFluidTypes.BaseVLEFluid medium "Medium" annotation (Dialog);
     input ClaRa.Basics.Units.MassFraction xi[medium.nc-1] "Mass composition at the inlet" annotation (Dialog);
     input Modelica.Units.SI.MoleFraction x[medium.nc - 1] "Molar composition at the inlet" annotation (Dialog);
   end Inlet;
 
-  model Outlet
+  connector Outlet
     extends ClaRa.Basics.Records.FlangeVLE;
     parameter TILMedia.VLEFluidTypes.BaseVLEFluid medium "Medium" annotation (Dialog);
     input ClaRa.Basics.Units.MassFraction xi[medium.nc-1] "Mass composition at the outlet" annotation (Dialog);
