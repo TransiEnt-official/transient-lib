@@ -63,9 +63,9 @@ model Demand_Table_combined "Table with combined load profile data for consumer:
 
   final parameter String environment_variable_name=if datasource ==DataPrivacy.isPublic then Types.PUBLIC_DATA else Types.PRIVATE_DATA  annotation(Evaluate=true, HideResult=true, Dialog(enable=not use_absolute_path, group="Data location"));
 
-  parameter String relativepath="combined/DemandCombined_3Consumers_60s.csv"
+  parameter String relativepath="combined/DemandCombined_3Consumers_60s.txt"
                                     annotation(Evaluate=true, HideResult=true, Dialog(enable=not use_absolute_path_el,
-                                                                                                                    group="Data location"),choices(choice="combined/DemandCombined_3Consumers_60s.csv"
+                                                                                                                    group="Data location"),choices(choice="combined/DemandCombined_3Consumers_60s.txt"
                                                                                                                                                                                            "Combined Table for 3 Households"));
 
 

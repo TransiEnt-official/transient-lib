@@ -36,9 +36,9 @@ model HeatConsumerSubstation
  // _____________________________________________
 
   Modelica.Thermal.HeatTransfer.Sources.PrescribedTemperature T_ground annotation (Placement(transformation(extent={{-64,-78},{-42,-57}})));
-  parameter String path_to_loadprofile = "combined/Typology_Cologne/2015/T_6/heat/GC_1.csv";
+  parameter String path_to_loadprofile = "combined/Typology_Cologne/2015/T_6/heat/GC_1.txt";
   parameter Integer column = 2;
-  parameter String path_to_loadprofile_dhw = "combined/Typology_Cologne/2015/T_6/dhw/GC_1.csv";
+  parameter String path_to_loadprofile_dhw = "combined/Typology_Cologne/2015/T_6/dhw/GC_1.txt";
   parameter Integer column_dhw=2;
 
   parameter Modelica.Units.SI.HeatFlowRate Q_max=90*1000;
