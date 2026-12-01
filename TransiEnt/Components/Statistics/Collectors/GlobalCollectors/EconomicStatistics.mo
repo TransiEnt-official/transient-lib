@@ -37,7 +37,7 @@ model EconomicStatistics
   outer TransiEnt.SimCenter simCenter;
 
 //Interfaces
-  Modelica.Blocks.Interfaces.RealInput costsCollector[6] annotation (HideResult=True, Placement(transformation(extent={{-10,-94},{10,-74}}), iconTransformation(extent={{-17,-16},{17,16}},
+  Modelica.Blocks.Interfaces.RealInput costsCollector[6] annotation (HideResult=true, Placement(transformation(extent={{-10,-94},{10,-74}}), iconTransformation(extent={{-17,-16},{17,16}},
         rotation=90,
         origin={-1,-88})));
 

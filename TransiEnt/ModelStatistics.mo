@@ -100,7 +100,7 @@ model ModelStatistics
   // -------- Heating power statistics -------
   Basics.Interfaces.General.HeatFlowCollector heatFlowCollector[nTypesOfResource];
   // ---------- Cost statistics ------
-  Basics.Interfaces.General.CostsCollector costsCollector annotation (HideResult=True);
+  Basics.Interfaces.General.CostsCollector costsCollector annotation (HideResult=true);
 
 equation
   //
