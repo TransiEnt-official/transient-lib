@@ -69,7 +69,7 @@ model Superstructure "Representation of a certain region in terms of consumption
   //parameter SI.Mass m_start_CO2_storage=0;//moved to record
 
   final parameter Boolean CO2NeededForPowerToGas=if PowerToGasPlantsInThisRegion == false then false elseif ptGTypeIsMethanation then true else false annotation (Dialog(group="PowerPlants/PtG"));
-  final parameter Boolean CCSInPowerPlants=if PowerPlantsInThisRegion == false then false elseif max(powerPlantInstancesRecord.powerPlantRecord[:].CO2_Deposition_Rate) > 0 then true else false;
+  final parameter Boolean CCSInPowerPlants=if PowerPlantsInThisRegion == false then false elseif max(powerPlantInstancesRecord.powerPlantRecord[1:nPowerPlants].CO2_Deposition_Rate) > 0 then true else false;
   final parameter Real CO2StorageNeeded=if PowerToGasPlantsInThisRegion == false and CCSInPowerPlants == false then 0 elseif CO2NeededForPowerToGas or CCSInPowerPlants == true then 1 else 0 annotation (Dialog(group="PowerPlants/PtG"));
 
   parameter Integer usageOfWasteHeatOfPtG=1 "Waste heat usage of PtG" annotation (Dialog(group="PowerPlants/PtG"), choices(
@@ -202,8 +202,8 @@ model Superstructure "Representation of a certain region in terms of consumption
   //----Electrical Storage----//
   Config.ElectricalStorageSystem electricalStorageSystem[DifferentTypesOfElectricalStorages](
     redeclare package Config = Config,
-    electricalStorageType=electricalStorageInstancesRecord.electricalStorageType,
-    electricalStorageRecord=electricalStorageInstancesRecord.electricalStorageRecord) if ElectricalStoragesInThisRegion annotation (Placement(transformation(extent={{-10,-72},{10,-52}})));
+    electricalStorageType=electricalStorageInstancesRecord.electricalStorageType[1:DifferentTypesOfElectricalStorages],
+    electricalStorageRecord=electricalStorageInstancesRecord.electricalStorageRecord[1:DifferentTypesOfElectricalStorages]) if ElectricalStoragesInThisRegion annotation (Placement(transformation(extent={{-10,-72},{10,-52}})));
 
   //----Gas Storage----//
   Config.GasStorageSystem gasStorageSystem(
@@ -223,8 +223,8 @@ model Superstructure "Representation of a certain region in terms of consumption
     redeclare package Config = Config,
     each CCSInPowerPlants=CCSInPowerPlants,
     each useHydrogenFromPtGInPowerPlants=useHydrogenFromPtGInPowerPlants,
-    powerPlantType=powerPlantInstancesRecord.powerPlantType,
-    powerPlantRecord=powerPlantInstancesRecord.powerPlantRecord) if PowerPlantsInThisRegion annotation (Placement(transformation(extent={{-10,-12},{10,8}})));
+    powerPlantType=powerPlantInstancesRecord.powerPlantType[1:nPowerPlants],
+    powerPlantRecord=powerPlantInstancesRecord.powerPlantRecord[1:nPowerPlants]) if PowerPlantsInThisRegion annotation (Placement(transformation(extent={{-10,-12},{10,8}})));
 
   Modelica.Blocks.Sources.RealExpression gasPressure[n_gasPortOut_powerPlants](y=gasPortIn[1].p) annotation (Placement(transformation(rotation=0, extent={{-58,124},{-42,138}})));
 

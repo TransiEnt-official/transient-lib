@@ -148,12 +148,18 @@ record ExternalDataImport "Record of the external data import logic to create In
   //
   //            Predefined Instance Records
   // _____________________________________________
+  // The instance records are set by modifiers of the record arrays and not by record constructor calls
+  // (InstancesRecord(...)), because Dymola 2025x and later cannot evaluate values passed through such
+  // constructor calls during translation. These values decide which components are instantiated.
+  // Arrays with a different number of entries per region are padded to the maximum over all regions.
 
   // ------------- Electrical Storage ------------
-  parameter Config_info.Records.InstancesRecords.ElectricalStorageInstancesRecord electricalStorageInstancesRecordRegionInfo[nRegions_info]={Config_info.Records.InstancesRecords.ElectricalStorageInstancesRecord(
-            nElectricalStorages=DifferentTypesOfElectricalStorages_info[i],
-            electricalStorageType={Config_info.ElectricalStorageType(integer(max(InformationRegion_ElectricalStorages[i, j, 13], 1))) for j in 1:DifferentTypesOfElectricalStorages_info[i]},
-            electricalStorageRecord={Config_info.Records.ElectricalStorageRecord(
+  final parameter Integer nMaxElectricalStorages_info=max(max(DifferentTypesOfElectricalStorages_info), 1) "Length of the electrical storage arrays in the instance records (maximum number of electrical storage types over all regions)" annotation (Dialog(tab="DataTables-previous"));
+  parameter Config_info.Records.InstancesRecords.ElectricalStorageInstancesRecord electricalStorageInstancesRecordRegionInfo[nRegions_info](
+            nElectricalStorages=DifferentTypesOfElectricalStorages_info,
+            each nMaxElectricalStorages=nMaxElectricalStorages_info,
+            electricalStorageType={{if j <= DifferentTypesOfElectricalStorages_info[i] then Config_info.ElectricalStorageType(integer(max(InformationRegion_ElectricalStorages[i, j, 13], 1))) else Config_info.ElectricalStorageType(1) for j in 1:nMaxElectricalStorages_info} for i in 1:nRegions_info},
+            electricalStorageRecord={{if j <= DifferentTypesOfElectricalStorages_info[i] then Config_info.Records.ElectricalStorageRecord(
               E_start=InformationRegion_ElectricalStorages[i, j, 10],
               E_max=InformationRegion_ElectricalStorages[i, j, 8],
               E_min=InformationRegion_ElectricalStorages[i, j, 9],
@@ -162,29 +168,31 @@ record ExternalDataImport "Record of the external data import logic to create In
               P_grad_max=InformationRegion_ElectricalStorages[i, j, 11],
               eta_unload=InformationRegion_ElectricalStorages[i, j, 7],
               eta_load=InformationRegion_ElectricalStorages[i, j, 6],
-              selfDischargeRate=InformationRegion_ElectricalStorages[i, j, 12]) for j in 1:DifferentTypesOfElectricalStorages_info[i]}) for i in 1:nRegions_info} annotation (Dialog(
+              selfDischargeRate=InformationRegion_ElectricalStorages[i, j, 12]) else Config_info.Records.ElectricalStorageRecord() for j in 1:nMaxElectricalStorages_info} for i in 1:nRegions_info}) annotation (Dialog(
       tab="Import of external data sources",
       group="InstanceRecord Creation",
       enable=true));
 
   // ------------- Gas Storage ------------
-  parameter Config_info.Records.InstancesRecords.GasStorageInstancesRecord gasStorageInstancesRecordRegionInfo[nRegions_info]={Config_info.Records.InstancesRecords.GasStorageInstancesRecord(gasStorageRecord=Config_info.Records.GasStorageRecord(
+  parameter Config_info.Records.InstancesRecords.GasStorageInstancesRecord gasStorageInstancesRecordRegionInfo[nRegions_info](gasStorageRecord={Config_info.Records.GasStorageRecord(
             Volume=InformationRegion_GasStorages[i, 1, 4],
             m_gas_start=InformationRegion_GasStorages[i, 1, 10],
             m_flow_nom=InformationRegion_GasStorages[i, 1, 5],
             Vgeo_per_mMax=InformationRegion_GasStorages[i, 1, 4],
             m_flow_inMax=InformationRegion_GasStorages[i, 1, 5],
             m_flow_outMax=InformationRegion_GasStorages[i, 1, 6],
-            GasStrorageTypeNo=InformationRegion_GasStorages[i, 1, 11])) for i in 1:nRegions_info} annotation (Dialog(
+            GasStrorageTypeNo=InformationRegion_GasStorages[i, 1, 11]) for i in 1:nRegions_info}) annotation (Dialog(
       tab="Import of external data sources",
       group="InstanceRecord Creation",
       enable=false));
 
   // ------------- Power plants ------------
-  parameter Config_info.Records.InstancesRecords.PowerPlantInstancesRecord powerPlantInstancesRecordRegionInfo[nRegions_info]={Config_info.Records.InstancesRecords.PowerPlantInstancesRecord(
-            nPowerPlants=max(DifferentTypesOfPowerPlants_info[i], 1),
-            powerPlantType={Config_info.PowerPlantType(integer(InformationRegion_PowerPlants[i, j, 10])) for j in 1:DifferentTypesOfPowerPlants_info[i]},
-            powerPlantRecord={Config_info.Records.PowerPlantRecord(
+  final parameter Integer nMaxPowerPlants_info=max(max(DifferentTypesOfPowerPlants_info), 1) "Length of the power plant arrays in the instance records (maximum number of power plant types over all regions)" annotation (Dialog(tab="DataTables-previous"));
+  parameter Config_info.Records.InstancesRecords.PowerPlantInstancesRecord powerPlantInstancesRecordRegionInfo[nRegions_info](
+            nPowerPlants={max(DifferentTypesOfPowerPlants_info[i], 1) for i in 1:nRegions_info},
+            each nMaxPowerPlants=nMaxPowerPlants_info,
+            powerPlantType={{if j <= DifferentTypesOfPowerPlants_info[i] then Config_info.PowerPlantType(integer(InformationRegion_PowerPlants[i, j, 10])) else Config_info.PowerPlantType(1) for j in 1:nMaxPowerPlants_info} for i in 1:nRegions_info},
+            powerPlantRecord={{if j <= DifferentTypesOfPowerPlants_info[i] then Config_info.Records.PowerPlantRecord(
               P_el_n=InformationRegion_PowerPlants[i, j, 4],
               P_min_star=InformationRegion_PowerPlants[i, j, 6],
               P_grad_max_star=InformationRegion_PowerPlants[i, j, 7],
@@ -192,22 +200,24 @@ record ExternalDataImport "Record of the external data import logic to create In
               CO2_Deposition_Rate=InformationRegion_PowerPlants[i, j, 11],
               quantity=if InformationRegion_PowerPlants[i, j, 10] == 3 then 1 else integer(InformationRegion_PowerPlants[i, j, 4]/1000e6) + 1,
               eta_total=InformationRegion_PowerPlants[i, j, 5],
-              P_init_set=InformationRegion_PowerPlants[i, j, 9] + 1e-3) for j in 1:DifferentTypesOfPowerPlants_info[i]}) for i in 1:nRegions_info} annotation (Dialog(
+              P_init_set=InformationRegion_PowerPlants[i, j, 9] + 1e-3) else Config_info.Records.PowerPlantRecord() for j in 1:nMaxPowerPlants_info} for i in 1:nRegions_info}) annotation (Dialog(
       tab="Import of external data sources",
       group="InstanceRecord Creation",
       enable=false));
 
   // ------------- Local demand ------------
-  parameter Config_info.Records.InstancesRecords.LocalDemandInstancesRecord localDemandInstancesRecordRegionInfo[nRegions_info]={Config_info.Records.InstancesRecords.LocalDemandInstancesRecord(localDemandRecord=Config_info.Records.LocalDemandRecord(
-            Fraction={InformationRegion_GeneralInformation[i, 1, k] for k in 6:15},
-            Q_demand_annual=InformationRegion_GeneralInformation[i, 1, 16]*3500*3600,
-            volume_junction=InformationRegion_GeneralInformation[i, 1, 21],
-            HeatPumpAndSolarSole_COP_n=InformationRegion_GeneralInformation[i, 1, 22],
-            HeatPumpSole_COP_n=InformationRegion_GeneralInformation[i, 1, 22],
-            HeatPumpAndSolar_COP_n=InformationRegion_GeneralInformation[i, 1, 23],
-            HeatPump_COP_n=InformationRegion_GeneralInformation[i, 1, 23],
-            gasboiler_eta=InformationRegion_GeneralInformation[i, 1, 24],
-            electricBoiler_eta=InformationRegion_GeneralInformation[i, 1, 25])) for i in 1:nRegions_info} annotation (Dialog(
+  // LocalDemandRecord contains an array (Fraction), which Dymola 2025x and later cannot evaluate when it is passed to a
+  // record constructor; therefore each field is set by its own modifier (requires localDemandRecord without binding)
+  parameter Config_info.Records.InstancesRecords.LocalDemandInstancesRecord localDemandInstancesRecordRegionInfo[nRegions_info](localDemandRecord(
+            Fraction={InformationRegion_GeneralInformation[i, 1, 6:15] for i in 1:nRegions_info},
+            Q_demand_annual={InformationRegion_GeneralInformation[i, 1, 16]*3500*3600 for i in 1:nRegions_info},
+            volume_junction={InformationRegion_GeneralInformation[i, 1, 21] for i in 1:nRegions_info},
+            HeatPumpAndSolarSole_COP_n={InformationRegion_GeneralInformation[i, 1, 22] for i in 1:nRegions_info},
+            HeatPumpSole_COP_n={InformationRegion_GeneralInformation[i, 1, 22] for i in 1:nRegions_info},
+            HeatPumpAndSolar_COP_n={InformationRegion_GeneralInformation[i, 1, 23] for i in 1:nRegions_info},
+            HeatPump_COP_n={InformationRegion_GeneralInformation[i, 1, 23] for i in 1:nRegions_info},
+            gasboiler_eta={InformationRegion_GeneralInformation[i, 1, 24] for i in 1:nRegions_info},
+            electricBoiler_eta={InformationRegion_GeneralInformation[i, 1, 25] for i in 1:nRegions_info})) annotation (Dialog(
       tab="Import of external data sources",
       group="InstanceRecord Creation",
       enable=false));
@@ -215,19 +225,19 @@ record ExternalDataImport "Record of the external data import logic to create In
   // ------------- Local Renewable Production ------------
 
   // ------------- CO2System ------------
-  parameter Config_info.Records.InstancesRecords.CO2SystemInstancesRecord cO2SystemInstancesRecordRegionInfo[nRegions_info]={Config_info.Records.InstancesRecords.CO2SystemInstancesRecord(cO2SystemRecord=Config_info.Records.CO2SystemRecord(
+  parameter Config_info.Records.InstancesRecords.CO2SystemInstancesRecord cO2SystemInstancesRecordRegionInfo[nRegions_info](cO2SystemRecord={Config_info.Records.CO2SystemRecord(
             DirectAirCapture_EnergyDemandThermal=if dim_PowerToGasPlants_info[2] >= 22 then InformationRegion_PowerToGasPlants[i, 1, 22] else 7.92e6,
             DirectAirCapture_EnergyDemandElectrical=if dim_PowerToGasPlants_info[2] >= 22 then InformationRegion_PowerToGasPlants[i, 1, 21] else 2.52e6,
-            m_start_CO2_storage=InformationRegion_PowerToGasPlants[i, 1, 20])) for i in 1:nRegions_info} annotation (Dialog(
+            m_start_CO2_storage=InformationRegion_PowerToGasPlants[i, 1, 20]) for i in 1:nRegions_info}) annotation (Dialog(
       tab="Import of external data sources",
       group="InstanceRecord Creation",
       enable=false));
 
   // ------------- Power to Gas ------------
-  parameter Config_info.Records.InstancesRecords.PowerToGasInstancesRecord powerToGasInstancesRecordRegionInfo[nRegions_info]={if DifferentTypesOfPowerToGasPlants_info[i] > 0 then Config_info.Records.InstancesRecords.PowerToGasInstancesRecord(
-            nPowerToGasPlants=DifferentTypesOfPowerToGasPlants_info[i],
-            powerToGasType=Config_info.PowerToGasType(integer(max(InformationRegion_PowerToGasPlants[i, 1, 12], 1))),
-            powerToGasRecord=Config_info.Records.PowerToGasRecord(
+  parameter Config_info.Records.InstancesRecords.PowerToGasInstancesRecord powerToGasInstancesRecordRegionInfo[nRegions_info](
+            nPowerToGasPlants={if DifferentTypesOfPowerToGasPlants_info[i] > 0 then DifferentTypesOfPowerToGasPlants_info[i] else 0 for i in 1:nRegions_info},
+            powerToGasType={if DifferentTypesOfPowerToGasPlants_info[i] > 0 then Config_info.PowerToGasType(integer(max(InformationRegion_PowerToGasPlants[i, 1, 12], 1))) else Config_info.PowerToGasType(1) for i in 1:nRegions_info},
+            powerToGasRecord={if DifferentTypesOfPowerToGasPlants_info[i] > 0 then Config_info.Records.PowerToGasRecord(
               WasteHeatUsage_V_storage=InformationRegion_PowerToGasPlants[i, 1, 4]*0.22923*48/(4.18*(105 - 20))/959,
               MethanationPlant_m_flow_n_Hydrogen=InformationRegion_PowerToGasPlants[i, 1, 4]*InformationRegion_PowerToGasPlants[i, 1, 5]/(141.79e6 - 219972),
               P_el_n=InformationRegion_PowerToGasPlants[i, 1, 4],
@@ -241,13 +251,15 @@ record ExternalDataImport "Record of the external data import logic to create In
               p_minLow=InformationRegion_PowerToGasPlants[i, 1, 16],
               p_minHigh=InformationRegion_PowerToGasPlants[i, 1, 17],
               p_maxLow=InformationRegion_PowerToGasPlants[i, 1, 18],
-              p_maxHigh=InformationRegion_PowerToGasPlants[i, 1, 19])) else Config_info.Records.InstancesRecords.PowerToGasInstancesRecord(nPowerToGasPlants=0) for i in 1:nRegions_info} annotation (Dialog(
+              p_maxHigh=InformationRegion_PowerToGasPlants[i, 1, 19]) else Config_info.Records.PowerToGasRecord() for i in 1:nRegions_info}) annotation (Dialog(
       tab="Import of external data sources",
       group="InstanceRecord Creation",
       enable=false));
 
   // ------------- Heating Grid ------------
-  parameter Config_info.Records.InstancesRecords.HeatingGridSystemStorageInstancesRecord heatingGridInstancesRecordRegionInfo[nRegions_info]={if (DifferentTypesOfCHPPlants_info[i] > 0 or DifferentTypesOfElectricHeater_info[i] > 0 or DifferentTypesOfGasBoiler_info[i] > 0) then Config_info.Records.InstancesRecords.HeatingGridSystemStorageInstancesRecord(nHeatingGrid=1, heatingGridSystemStorageRecord=Config_info.Records.HeatingGridSystemStorageRecord(
+  parameter Config_info.Records.InstancesRecords.HeatingGridSystemStorageInstancesRecord heatingGridInstancesRecordRegionInfo[nRegions_info](
+            nHeatingGrid={if (DifferentTypesOfCHPPlants_info[i] > 0 or DifferentTypesOfElectricHeater_info[i] > 0 or DifferentTypesOfGasBoiler_info[i] > 0) then 1 else 0 for i in 1:nRegions_info},
+            heatingGridSystemStorageRecord={if (DifferentTypesOfCHPPlants_info[i] > 0 or DifferentTypesOfElectricHeater_info[i] > 0 or DifferentTypesOfGasBoiler_info[i] > 0) then Config_info.Records.HeatingGridSystemStorageRecord(
             Q_flow_max=InformationRegion_GeneralInformation[i, 1, 5]*InformationRegion_GeneralInformation[i, 1, 16],
             ElHeater_quantity=integer(InformationRegion_ElectricHeater[i, 1, 3]),
             ElHeater_Q_el_n=InformationRegion_ElectricHeater[i, 1, 4],
@@ -259,7 +271,7 @@ record ExternalDataImport "Record of the external data import logic to create In
             CHP_Q_flow_init=InformationRegion_CHPPlants[i, 1, 7],
             GasBoiler_Q_flow_n=InformationRegion_GasBoiler[i, 1, 4],
             GasBoiler_eta_n=InformationRegion_GasBoiler[i, 1, 5],
-            GasBoiler_quantity=integer(InformationRegion_GasBoiler[i, 1, 3]))) else Config_info.Records.InstancesRecords.HeatingGridSystemStorageInstancesRecord(nHeatingGrid=0) for i in 1:nRegions_info} "Always deactivated, still in development" annotation (Dialog(
+            GasBoiler_quantity=integer(InformationRegion_GasBoiler[i, 1, 3])) else Config_info.Records.HeatingGridSystemStorageRecord() for i in 1:nRegions_info}) "Always deactivated, still in development" annotation (Dialog(
       tab="Import of external data sources",
       group="InstanceRecord Creation",
       enable=false));

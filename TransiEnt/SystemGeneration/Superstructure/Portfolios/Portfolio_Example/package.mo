@@ -378,8 +378,9 @@ package Portfolio_Example
 
       redeclare record ElectricalStorageInstancesRecord "Define one row per region
 nElectricalStorages: number of electrical storage types present, 0 or more
-electricalStorageType: types of storage in region [nElectricalStorages]
-electricalStorageRecord: parametrization records for storages in region [nElectricalStorages]"
+nMaxElectricalStorages: length of the arrays below (>= nElectricalStorages), only the first nElectricalStorages entries are used
+electricalStorageType: types of storage in region [nMaxElectricalStorages]
+electricalStorageRecord: parametrization records for storages in region [nMaxElectricalStorages]"
 
         // _____________________________________________
         //
@@ -387,9 +388,10 @@ electricalStorageRecord: parametrization records for storages in region [nElectr
         // _____________________________________________
 
         parameter Integer nElectricalStorages=1;
-        parameter ElectricalStorageType electricalStorageType[nElectricalStorages]=fill(ElectricalStorageType(1), nElectricalStorages);
+        parameter Integer nMaxElectricalStorages=nElectricalStorages "Length of the arrays electricalStorageType and electricalStorageRecord, only the first nElectricalStorages entries are used (allows equal array sizes in all regions)";
+        parameter ElectricalStorageType electricalStorageType[nMaxElectricalStorages]=fill(ElectricalStorageType(1), nMaxElectricalStorages);
 
-        parameter Records.ElectricalStorageRecord electricalStorageRecord[nElectricalStorages]=fill(Records.ElectricalStorageRecord(), nElectricalStorages);
+        parameter Records.ElectricalStorageRecord electricalStorageRecord[nMaxElectricalStorages]=fill(Records.ElectricalStorageRecord(), nMaxElectricalStorages);
 
         annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(coordinateSystem(preserveAspectRatio=false)),
           Documentation(info="<html>
@@ -459,8 +461,9 @@ gasStorageRecord: parametrization record for storage in region"
 
       redeclare record PowerPlantInstancesRecord "Define one row per region
 nPowerPlants: number of powerplant types present, 1 or more
-powerPlantType: types of powerplants in region [nPowerPlants]
-powerPlantRecord: parametrization records for powerplants in region [nPowerPlants]"
+nMaxPowerPlants: length of the arrays below (>= nPowerPlants), only the first nPowerPlants entries are used
+powerPlantType: types of powerplants in region [nMaxPowerPlants]
+powerPlantRecord: parametrization records for powerplants in region [nMaxPowerPlants]"
 
           // _____________________________________________
         //
@@ -468,9 +471,10 @@ powerPlantRecord: parametrization records for powerplants in region [nPowerPlant
         // _____________________________________________
 
         parameter Integer nPowerPlants(min=1) = 1;
+        parameter Integer nMaxPowerPlants=nPowerPlants "Length of the arrays powerPlantType and powerPlantRecord, only the first nPowerPlants entries are used (allows equal array sizes in all regions)";
 
-        parameter PowerPlantType powerPlantType[nPowerPlants]=fill(PowerPlantType(1), nPowerPlants);
-        parameter Records.PowerPlantRecord powerPlantRecord[nPowerPlants]=fill(Records.PowerPlantRecord(), nPowerPlants);
+        parameter PowerPlantType powerPlantType[nMaxPowerPlants]=fill(PowerPlantType(1), nMaxPowerPlants);
+        parameter Records.PowerPlantRecord powerPlantRecord[nMaxPowerPlants]=fill(Records.PowerPlantRecord(), nMaxPowerPlants);
         annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(coordinateSystem(preserveAspectRatio=false)),
           Documentation(info="<html>
 <h4><span style=\"color: #008000\">1. Purpose of model</span></h4>
@@ -504,7 +508,7 @@ powerPlantRecord: parametrization records for powerplants in region [nPowerPlant
         //              Visible Parameters
         // _____________________________________________
 
-        parameter Records.LocalDemandRecord localDemandRecord=Records.LocalDemandRecord();
+        parameter Records.LocalDemandRecord localDemandRecord "Defaults are taken from LocalDemandRecord; no binding here, so that its fields can be set by modifiers (see ExternalDataImport)";
         annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(coordinateSystem(preserveAspectRatio=false)),
           Documentation(info="<html>
 <h4><span style=\"color: #008000\">1. Purpose of model</span></h4>

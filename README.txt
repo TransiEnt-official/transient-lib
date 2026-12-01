@@ -30,7 +30,7 @@ Installation:
 
 1. Download transient-lib and copy the library to your preferred folder
 
-Currently, only Dymola provides full suppport of TransiEnt. The development team has tested all models carefully using Dymola 2025x Refresh1. Except for the superstructure models, which only work perfectly until Dymola 2023.
+Currently, only Dymola provides full suppport of TransiEnt. The development team has tested all models carefully using Dymola 2025x Refresh1. The superstructure example (SystemGeneration.Superstructure.Scenarios.Example_Scenario) has been tested with Dymola 2023x Refresh 1, 2025x, 2026x Refresh 1 and 2027x.
 
 2. Download the ClaRa library 1.8.1 from the official github page (https://github.com/xrg-simulation/ClaRa-official/releases/tag/1.8.1). Copy the content of the unzipped folder ClaRa-official-1.8.1 into! the transient-lib folder named ClaRa.
 Or fork our repository and checkout the hash of our Release. Don't forget to update the submodules. An installation structure can be found at https://www.tuhh.de/transient-ee/getting-started/installation-instruction.
@@ -76,7 +76,8 @@ Superstructure
 	- Previously internally defined controllers removed from physical model
 	- Control models now completely outside superstructure
 	- Bus system for internal ad external communication  
-	- At present only compatible with Dymola2023x or below
+	- Compatible with Dymola 2023x to 2027x (instance records are set by modifiers instead of record constructor calls)
+	- Region data files (.mat) have to be saved uncompressed (MATLAB: save(..., '-v6')), because Dymola 2026x and later cannot read compressed MAT files during simulation in all cases
 
 Heating Components
 	- inserted numerically improved models for the simulation of large-scale district heating networks (DHN)

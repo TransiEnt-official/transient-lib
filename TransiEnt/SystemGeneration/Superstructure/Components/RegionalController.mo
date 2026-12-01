@@ -50,7 +50,7 @@ model RegionalController "Dummy regional Model for \"local\" controling"
                                                                                                                                                                                                         2) or powerToGasInstancesRecord.powerToGasType == .TransiEnt.SystemGeneration.Superstructure.Portfolios.Portfolio_Example.PowerToGasType(
                                                                                                                                                                                                         3));
   final parameter Boolean CO2NeededForPowerToGas=if PowerToGasPlantsInThisRegion == false then false elseif ptGTypeIsMethanation then true else false annotation (Dialog(group="PowerPlants/PtG"));
-  final parameter Boolean CCSInPowerPlants=if PowerPlantsInThisRegion == false then false elseif max(powerPlantInstancesRecord.powerPlantRecord[:].CO2_Deposition_Rate) > 0 then true else false;
+  final parameter Boolean CCSInPowerPlants=if PowerPlantsInThisRegion == false then false elseif max(powerPlantInstancesRecord.powerPlantRecord[1:nPowerPlants].CO2_Deposition_Rate) > 0 then true else false;
 
   //PowerPlants/ToGas
   parameter Boolean useHydrogenFromPtGInPowerPlants=false annotation (Dialog(group="PowerPlants/PtG"));
@@ -126,7 +126,7 @@ public
     DifferentTypesOfPowerPlants=nPowerPlants,
     p_min=p_min_operating_PowerPlants,
     p_min_backin=p_min_operating_PowerPlants_backin,
-    powerPlants_P_el_n=powerPlantInstancesRecord.powerPlantRecord[:].P_el_n,
+    powerPlants_P_el_n=powerPlantInstancesRecord.powerPlantRecord[1:nPowerPlants].P_el_n,
     n_gasPortOut_split=n_gasPortOut_powerPlants,
     splitRatio=splitRatio_powerPlants) if PowerPlantsInThisRegion annotation (Placement(transformation(extent={{-8,-28},{12,-10}})));
 equation
