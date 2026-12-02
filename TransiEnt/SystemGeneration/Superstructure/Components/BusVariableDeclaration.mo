@@ -21,7 +21,7 @@ record BusVariableDeclaration
 // and                                                                            //
 // XRG Simulation GmbH (Hamburg, Germany).                                        //
 //________________________________________________________________________________//
-  extends TransiEnt.Basics.Icons.RecordModel;
+  extends TransiEnt.Basics.Icons.Record;
 
   parameter Integer nRegions;
   parameter Integer MaximalDifferentTypesOfPowerPlants;

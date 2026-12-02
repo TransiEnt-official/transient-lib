@@ -72,13 +72,13 @@ model ElectricalPowerController_outer "Controller for superstructure masks, curr
   //---Instance Records--//
 
   //---- Power plants---//
-  parameter .TransiEnt.SystemGeneration.Superstructure.Portfolios.Portfolio_Example.Records.InstancesRecords.PowerPlantInstancesRecord powerPlantInstancesRecord[nRegions]=powerPlantInstancesRecordRegionInfo "Power plant parametrization" annotation (Dialog(group="Powerplants", tab="Technology Parametrization"));
+  parameter .TransiEnt.SystemGeneration.Superstructure.Portfolios.Portfolio_Example.Records.InstancesRecords.PowerPlantInstancesRecord powerPlantInstancesRecord[nRegions] "Power plant parametrization (set by the superstructure mask, e.g. superstructures.powerPlantInstancesRecordRegionInfo)" annotation (Dialog(group="Powerplants", tab="Technology Parametrization"));
 
   //----Power to gas---//
-  parameter .TransiEnt.SystemGeneration.Superstructure.Portfolios.Portfolio_Example.Records.InstancesRecords.PowerToGasInstancesRecord[nRegions] powerToGasInstancesRecord=powerToGasInstancesRecordRegionInfo "PtG system parametrization" annotation (Dialog(group="Power To Gas", tab="Technology Parametrization"));
+  parameter .TransiEnt.SystemGeneration.Superstructure.Portfolios.Portfolio_Example.Records.InstancesRecords.PowerToGasInstancesRecord[nRegions] powerToGasInstancesRecord "PtG system parametrization (set by the superstructure mask, e.g. superstructures.powerToGasInstancesRecordRegionInfo)" annotation (Dialog(group="Power To Gas", tab="Technology Parametrization"));
 
   //----Gas Storage---//
-  parameter .TransiEnt.SystemGeneration.Superstructure.Portfolios.Portfolio_Example.Records.InstancesRecords.GasStorageInstancesRecord gasStorageInstancesRecord[nRegions]=gasStorageInstancesRecordRegionInfo "Gas Storage parametrization" annotation (Dialog(group="Gas Storages", tab="Technology Parametrization"));
+  parameter .TransiEnt.SystemGeneration.Superstructure.Portfolios.Portfolio_Example.Records.InstancesRecords.GasStorageInstancesRecord gasStorageInstancesRecord[nRegions] "Gas Storage parametrization (set by the superstructure mask, e.g. superstructures.gasStorageInstancesRecordRegionInfo)" annotation (Dialog(group="Gas Storages", tab="Technology Parametrization"));
 
   // _____________________________________________
   //
