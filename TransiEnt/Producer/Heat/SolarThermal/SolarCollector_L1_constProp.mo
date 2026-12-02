@@ -130,7 +130,7 @@ model SolarCollector_L1_constProp "Solar flat plate collector model (EN 12975) w
   Real eta "Efficiency factor";
 //protected
   Modelica.Units.SI.SpecificEnthalpy h_out "Enthalpy of the medium flowing out of the collector";
-  Modelica.Units.SI.SpecificEnthalpy h_in "Enthalpy of the medium flowing into the collector";
+  Modelica.Blocks.Interfaces.RealOutput h_in(quantity="SpecificEnergy", unit="J/kg") "Enthalpy of the medium flowing into the collector";
 
   // _____________________________________________
   //
@@ -210,7 +210,7 @@ public
         extent={{11,-11},{-11,11}},
         rotation=90,
         origin={-93,91})));
-  Base.HeatFlow_SolarThermal heatFlow2fluid(Q_flow_collector=Q_flow_collector, h_in=h_in)
+  Base.HeatFlow_SolarThermal heatFlow2fluid(Q_flow_collector=Q_flow_collector)
                                                                                if useFluidPorts annotation (Placement(transformation(extent={{-12,-4},{8,16}})));
 
   ClaRa.Components.Sensors.SensorVLE_L1_m_flow massFlowSensorVLE if useFluidPorts annotation (Placement(transformation(extent={{-50,2},{-30,22}})));
@@ -287,6 +287,7 @@ end if;
       color={175,0,0},
       thickness=0.5));
   connect(heatFlow2fluid.Q_flow_out, Q_flow_out) annotation (Line(points={{8.2,11.4},{66,11.4},{66,54},{102,54}}, color={0,0,127}));
+  connect(heatFlow2fluid.h_in, h_in);
   connect(m_flow, m_flow_int) annotation (Line(points={{-93,91},{-93,51}},                    color={0,0,127}));
   connect(waterPortIn, massFlowSensorVLE.inlet) annotation (Line(
       points={{-80,0},{-56,0},{-56,2},{-50,2}},
@@ -354,5 +355,6 @@ end if;
 <p>Model modified by Oliver Sch&uuml;lting (oliver.schuelting@tuhh.de), Aug 2018: added boolean &apos;UseStationaryCalculationMethod&apos; to deactive instationary part of heat flow calculation &apos;<span style=\"font-family: Courier New;\">-c_eff*der_T&apos;.</span> Results are nearly the same but unrealistic peaks can be avoided if calculation is stationary </p>
 <p>Model modified by Carsten Bode (c.bode@tuhh.de), Nov 2018: replaced fluid objects by equations, eliminated m_flowInv and x</p>
 <p>Model modified by Anne Hagemeier (anne.hagemeier@umsicht.fraunhofer.de), Aug 2021: enabled the model to be useable without fluid ports</p>
+<p>Model modified by Markus Gillner (markus.gillner@tuhh.de), Dec 2026: h_in is now connected from heatFlow2fluid instead of being set by a modifier on its input (structurally singular in Dymola 2026x and later)</p>
 </html>"), Diagram(coordinateSystem(preserveAspectRatio=false, extent={{-100,-100},{100,100}})));
 end SolarCollector_L1_constProp;

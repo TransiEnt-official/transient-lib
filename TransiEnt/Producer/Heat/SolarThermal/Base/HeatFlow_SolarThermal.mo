@@ -1,5 +1,5 @@
 within TransiEnt.Producer.Heat.SolarThermal.Base;
-model HeatFlow_SolarThermal "Heat flow boundary with h_in and Q_flow_collector as input to be used in SolarCollector"
+model HeatFlow_SolarThermal "Heat flow boundary with Q_flow_collector as input and h_in as output to be used in SolarCollector"
 
 
 
@@ -37,7 +37,7 @@ model HeatFlow_SolarThermal "Heat flow boundary with h_in and Q_flow_collector a
   outer TransiEnt.SimCenter simCenter;
 
   input SI.HeatFlowRate Q_flow_collector "Heat flow provided by solar collector";
-  input Modelica.Units.SI.SpecificEnthalpy h_in "Enthalpy of the medium flowing into the collector";
+  Modelica.Blocks.Interfaces.RealOutput h_in(quantity="SpecificEnergy", unit="J/kg") "Enthalpy of the medium flowing into the collector";
 
   // _____________________________________________
   //
@@ -115,5 +115,6 @@ equation
 <p>(none)</p>
 <p><b><span style=\"color: #008000;\">10. Version History</span></b></p>
 <p>Model created by Anne Hagemeier (anne.hagemeier@umsicht.fraunhofer.de), Sept 2020 (removed formulas from SolarCollector_L1_constProp and moved them into this submodel to allow for fluidports to be removed)</p>
+<p>Model modified by Markus Gillner (markus.gillner@tuhh.de), Dec 2026: h_in changed from input to output connector, since it is calculated in this model (structurally singular in Dymola 2026x and later)</p>
 </html>"));
 end HeatFlow_SolarThermal;
