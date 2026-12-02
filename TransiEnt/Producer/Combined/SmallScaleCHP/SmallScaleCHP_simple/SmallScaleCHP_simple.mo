@@ -1,4 +1,4 @@
-﻿within TransiEnt.Producer.Combined.SmallScaleCHP.SmallScaleCHP_simple;
+within TransiEnt.Producer.Combined.SmallScaleCHP.SmallScaleCHP_simple;
 model SmallScaleCHP_simple "Small scale CHP model using a constant efficiency and fluid ports"
 
 
@@ -20,7 +20,7 @@ model SmallScaleCHP_simple "Small scale CHP model using a constant efficiency an
 // Institute of Electrical Power and Energy Technology                            //
 // (Hamburg University of Technology)                                             //
 // Fraunhofer Institute for Environmental, Safety, and Energy Technology UMSICHT, //
-// Gas- und WÃ¤rme-Institut Essen						  //
+// Gas- und WÃ¤rme-Institut Essen                                                  //
 // and                                                                            //
 // XRG Simulation GmbH (Hamburg, Germany).                                        //
 //________________________________________________________________________________//
@@ -56,7 +56,7 @@ model SmallScaleCHP_simple "Small scale CHP model using a constant efficiency an
   parameter Boolean change_sign=false "If false, setpoint value needs to be negative" annotation (Dialog(group="Configuration"), choices(checkBox=true));
 
   parameter TILMedia.VLEFluidTypes.BaseVLEFluid mediumWater=simCenter.fluid1 "Medium to be used" annotation (choicesAllMatching, Dialog(group="Fundamental Definitions", enable=useFluidPorts));
-  parameter SI.Pressure p_drop=heatFlowBoundary.simCenter.p_nom[2] - heatFlowBoundary.simCenter.p_nom[1] "Pressure drop" annotation (Dialog(group="Fundamental Definitions", enable=useFluidPorts));
+  parameter SI.Pressure p_drop=simCenter.p_nom[2] - simCenter.p_nom[1] "Pressure drop" annotation (Dialog(group="Fundamental Definitions", enable=useFluidPorts));
   parameter SI.Power P_el_n=3.5e3 "Nominal electric power" annotation (Dialog(group="Fundamental Definitions"));
   parameter SI.Efficiency eta_el=0.3 "Constant electric efficiency" annotation (Dialog(group="Fundamental Definitions"));
   parameter SI.Efficiency eta_th=0.6 "Constant thermal efficiency" annotation (Dialog(group="Fundamental Definitions"));
