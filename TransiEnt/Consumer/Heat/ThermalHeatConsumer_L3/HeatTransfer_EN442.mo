@@ -37,7 +37,7 @@ model HeatTransfer_EN442 "EN4442_2"
   outer ClaRa.Basics.Records.IComBase_L2 iCom;
   outer ClaRa.Basics.ControlVolumes.Fundamentals.Geometry.GenericGeometry geo;
 
-  parameter Real n=1/3 "Exponent for Radiators according to EN4442_2";
+  parameter Real n=4/3 "Radiator exponent according to EN 442-2 (typically about 1.3), must be in (1, 3)";
   parameter Modelica.Units.SI.Temperature T_mean_supply=273.15 + 60;
   parameter Modelica.Units.SI.TemperatureDifference DT_nom=20;
   parameter Modelica.Units.SI.HeatFlowRate Q_flow_nom=500;
@@ -70,12 +70,13 @@ equation
 <h4><span style=\"color: #008000\">6. Governing Equations</span></h4>
 <p><span style=\"font-family: Courier New;\">Q_flow&nbsp;=&nbsp;UA* ∆T^n</span></p>
 <h4><span style=\"color: #008000\">7. Remarks for Usage</span></h4>
-<p>(none)</p>
+<p>The exponent n must lie between 1 and 3, because the regularization function Buildings.Utilities.Math.Functions.regNonZeroPower is called with the exponent n-1, which is only valid in (0, 2). Otherwise the simulation stops with an assertion as soon as the temperature difference between radiator and room falls below 0.05 K.</p>
 <h4><span style=\"color: #008000\">8. Validation</span></h4>
 <p>(no validation or testing necessary)</p>
 <h4><span style=\"color: #008000\">9. References</span></h4>
 <p><span style=\"font-family: sans-serif;\">DIN EN 442-2:2014 </span>- Radiatoren und Konvektoren Beuth Verlag, Berlin,2014. </p>
 <h4><span style=\"color: #008000\">10. Version History</span></h4>
 <p>Model created by Anne Senkel (anne.senkel@tuhh.de), January 2020</p>
+<p>Model modified by Markus Gillner (markus.gillner@tuhh.de), Dec 2026: default exponent n corrected from 1/3 to 4/3 (radiator exponent according to EN 442-2); with n=1/3, regNonZeroPower was called with the invalid exponent -2/3 and the simulation stopped at small temperature differences</p>
 </html>"));
 end HeatTransfer_EN442;
