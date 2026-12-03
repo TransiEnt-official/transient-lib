@@ -1,5 +1,5 @@
 within TransiEnt.Producer.Heat.Power2Heat.Heatpump;
-model Heatpump "Simple heatpump model that calculates the heat output from the externally specified electric power"
+model Heatpump "Simple heat pump model that calculates the electric power from the externally specified heat flow rate"
 
 
 
@@ -89,13 +89,14 @@ model Heatpump "Simple heatpump model that calculates the heat output from the e
   parameter Modelica.Units.SI.Time T_inertia=30 if useInertia
     "Inertia of heat pump" annotation (Dialog(group="Heat pump parameters"));
 
-  final parameter Real eta_HP=if useEta then eta_n else COP_n/(T_supply_n/(T_supply_n - T_source_n));
+  final parameter Real COP_Carnot_n(unit="1")=(T_supply_n + Delta_T_internal)/max(2*Delta_T_internal, T_supply_n + 2*Delta_T_internal - T_source_n)
+    "Carnot COP with internal temperature differences at nominal conditions";
 
-  final parameter Modelica.Units.SI.Power P_el_n=Q_flow_n/COP_c(
-      eta_HP,
-      Delta_T_internal,
-      T_source_n,
-      T_supply_n);
+  final parameter Real eta_HP=if useEta then eta_n else COP_n/COP_Carnot_n
+    "Efficiency factor (ratio of COP to Carnot COP)";
+
+  final parameter Modelica.Units.SI.Power P_el_n=Q_flow_n/(eta_HP*COP_Carnot_n)
+    "Nominal electric power";
 
   Modelica.Units.SI.Temperature T_source=simCenter.ambientConditions.temperature.value
        + 273.15 "Temperature of heat source" annotation (Dialog(group="Heat pump parameters",
@@ -119,16 +120,6 @@ model Heatpump "Simple heatpump model that calculates the heat output from the e
     "Type of initialization (1: no init, 2: steady state, others do not apply)"
     annotation (Evaluate=true, Dialog(group="Initialization"));
 
-  function COP_c
-    output Real y;
-    input Real eta;
-    input Real Delta_T;
-    input Real T_lower;
-    input Real T_upper;
-  algorithm
-    y := eta*(T_upper + Delta_T)/max(2*Delta_T, T_upper + 2*Delta_T - T_lower);
-  end COP_c;
-
   //___________________________________________________________________________
   //
   //                      Variables
@@ -138,7 +129,10 @@ model Heatpump "Simple heatpump model that calculates the heat output from the e
     "Heatpump supply temperature"
     annotation (Dialog(group="Heat pump parameters", enable=not use_T_supply_input));
 
-  final parameter SI.ActivePower P_min=Q_flow_n/COP_n*p_min_rel;
+  Real COP_Carnot(unit="1")=(T_supply_internal + Delta_T_internal)/max(2*Delta_T_internal, T_supply_internal + 2*Delta_T_internal - T_source_internal)
+    "Carnot COP with internal temperature differences";
+
+  final parameter SI.ActivePower P_min=P_el_n*p_min_rel;
   SI.HeatFlowRate Q_min_calc=COP.y*P_min;
 
   //___________________________________________________________________________
@@ -161,7 +155,7 @@ model Heatpump "Simple heatpump model that calculates the heat output from the e
         iconTransformation(extent={{-126,-74},{-86,-34}})));
 
   TransiEnt.Basics.Interfaces.Thermal.HeatFlowRateOut Heat_output
-    "Setpoint value, e.g. Storage setpoint temperature"
+    "Delivered heat flow rate (after limitation)"
     annotation (Placement(transformation(extent={{96,38},{136,78}}),
         iconTransformation(extent={{96,38},{136,78}})));
 
@@ -185,7 +179,7 @@ model Heatpump "Simple heatpump model that calculates the heat output from the e
     annotation (Placement(transformation(extent={{90,68},{110,88}})));
 
   TransiEnt.Basics.Interfaces.Thermal.HeatFlowRateOut Q_min
-    "Setpoint value, e.g. Storage setpoint temperature" annotation (Placement(
+    "Heat flow rate at minimum compressor load at the current COP" annotation (Placement(
         transformation(
         extent={{-20,-20},{20,20}},
         rotation=270,
@@ -194,7 +188,7 @@ model Heatpump "Simple heatpump model that calculates the heat output from the e
         rotation=270,
         origin={-8,-104})));
   TransiEnt.Basics.Interfaces.Thermal.HeatFlowRateOut Q_max
-    "Setpoint value, e.g. Storage setpoint temperature" annotation (Placement(
+    "Maximum heat flow rate at the current COP (at nominal electric power)" annotation (Placement(
         transformation(
         extent={{-20,-20},{20,20}},
         rotation=270,
@@ -204,7 +198,7 @@ model Heatpump "Simple heatpump model that calculates the heat output from the e
         origin={52,-104})));
 
 protected
-  Modelica.Blocks.Interfaces.RealOutput T_supply_internal;
+  Modelica.Blocks.Interfaces.RealOutput T_supply_internal(final quantity="ThermodynamicTemperature", final unit="K", displayUnit="degC");
   TransiEnt.Basics.Interfaces.General.TemperatureOut T_source_internal;
 
   // _____________________________________________
@@ -216,11 +210,7 @@ public
   Modelica.Blocks.Math.Division P_el
     annotation (Placement(transformation(extent={{10,28},{30,48}})));
 
-  Modelica.Blocks.Sources.RealExpression COP(y=COP_c(
-        eta_HP,
-        Delta_T_internal,
-        T_source_internal,
-        T_supply_internal))
+  Modelica.Blocks.Sources.RealExpression COP(y=eta_HP*COP_Carnot)
     annotation (Placement(transformation(extent={{-22,22},{-2,42}})));
 
   TransiEnt.Components.Statistics.Collectors.LocalCollectors.HeatingPlantCost
@@ -470,28 +460,90 @@ equation
     Diagram(coordinateSystem(preserveAspectRatio=false)),
     Documentation(info="<html>
 <p><b><span style=\"color: #008000;\">1. Purpose of model</span></b></p>
-<p>Simple heat pump with power input specified externally.</p>
+<p>Simple heat pump model with a heat flow rate set point. The model calculates the coefficient of performance (COP) from a Carnot COP and a constant efficiency factor and, from this, the electric power consumption. The heat is delivered via a heat port, via fluid ports or only as a signal (Heat_output).</p>
 <p><b><span style=\"color: #008000;\">2. Level of detail, physical effects considered, and physical insight</span></b></p>
-<p>Efficiency calculation based on Carnot efficiency. </p>
-<p>Relative difference to Carnot efficiency at reference point kept at all operating points </p>
+<ul>
+<li>Static efficiency model: the COP is the Carnot COP multiplied by a constant efficiency factor eta_HP. The ratio of COP to Carnot COP determined at the nominal point is kept at all operating points.</li>
+<li>The Carnot COP considers the internal temperature differences of the heat exchangers: the refrigerant condenses at T_supply_internal + Delta_T_internal and evaporates at T_source_internal - Delta_T_internal.</li>
+<li>The heat flow rate follows the set point Q_flow_set without dynamics and is limited to the range from 0 to Q_max = P_el_n*COP, i.e. the electric power never exceeds the nominal electric power P_el_n. Optionally (useInertia=true), a first-order delay with the time constant T_inertia is applied to the set point before the limitation.</li>
+<li>Not considered: dynamics of the refrigerant cycle, part-load and start-up losses, defrosting, auxiliary power (fans, source pumps) and heat losses.</li>
+<li>With fluid ports, the heat is transferred to the fluid by an L1 heat flow boundary (TransiEnt.Components.Boundaries.Heat.Heatflow_L1) with the constant pressure drop p_drop. The heat pump has no thermal capacity.</li>
+</ul>
 <p><b><span style=\"color: #008000;\">3. Limits of validity </span></b></p>
-<p>(no remarks)</p>
+<ul>
+<li>The constant efficiency factor is a rough approximation away from the nominal point. Real heat pumps show a different dependency on the temperatures and on the part load.</li>
+<li>If T_supply_internal is not higher than T_source_internal, the denominator of the Carnot COP is limited to 2*Delta_T_internal, i.e. COP_Carnot is at most (T_supply_internal + Delta_T_internal)/(2*Delta_T_internal).</li>
+<li>COP_n is only meaningful together with the nominal point (T_source_n, T_supply_n). The defaults (T_supply_n = 50 &deg;C, T_source_n = -5 &deg;C, the design outdoor temperature according to EN 12831) are no rating point of EN 14511. If COP_n is taken from a data sheet, T_source_n and T_supply_n have to be set to the corresponding rating point (e.g. T_source_n = 2 &deg;C and T_supply_n = 35 &deg;C for A2/W35).</li>
+<li>The minimum compressor load p_min_rel is not enforced in this model. It is only provided as output Q_min for external controllers.</li>
+</ul>
+<p>Known limitations (Dec 2026):</p>
+<ul>
+<li>With useFluidPorts=true, T_supply_internal is the temperature at the fluid inlet (return flow) instead of the outlet temperature. The COP is therefore overestimated.</li>
+<li>There is no input connector for use_T_supply_input. With use_T_supply_input=true and neither heat port nor fluid ports, T_supply_internal has no equation and the model is structurally singular.</li>
+<li>The parameter Delta_T_db is not used in this model.</li>
+<li>The statistics are fed with values that appear to be swapped: the electric power collector receives Q_flow_set and the heat flow collector receives -P_el (heatingPlantCost also uses -P_el as Q_flow_is). Q_flow_set is used before the limitation.</li>
+</ul>
 <p><b><span style=\"color: #008000;\">4. Interfaces</span></b></p>
-<p>&nbsp;&nbsp; TransiEnt.Basics.Interfaces.Thermal.TemperatureIn_K T_set</p>
-<p>&nbsp;&nbsp; TransiEnt.Basics.Interfaces.Electrical.ElectricPowerIn P_set_el</p>
-<p>&nbsp;&nbsp; TransiEnt.Basics.Interfaces.Thermal.HeatFlowRateOut Heat_output</p>
+<ul>
+<li>Q_flow_set (HeatFlowRateIn): heat flow rate set point in W, positive values for heating</li>
+<li>Heat_output (HeatFlowRateOut): delivered heat flow rate in W after the limitation</li>
+<li>Q_max (HeatFlowRateOut): maximum heat flow rate at the current COP in W (P_el_n*COP)</li>
+<li>Q_min (HeatFlowRateOut): heat flow rate at minimum compressor load at the current COP in W (P_min*COP)</li>
+<li>T_source_input_K (TemperatureIn, if use_T_source_input_K=true): temperature of the heat source in K</li>
+<li>epp (replaceable PowerPortModel, if usePowerPort=true): electric power port, the consumed electric power P_el is set by the replaceable PowerBoundaryModel</li>
+<li>heatPort (HeatPort_b, if useHeatPort=true and useFluidPorts=false): delivers the heat flow rate; its temperature is used as supply temperature</li>
+<li>inlet, outlet (FluidPortIn, FluidPortOut, if useFluidPorts=true): heat carrier fluid (medium), heated with the heat flow rate</li>
+<li>T_set (input variable, not a connector): supply temperature, used if neither the heat port nor the fluid ports are active</li>
+</ul>
 <p><b><span style=\"color: #008000;\">5. Nomenclature</span></b></p>
-<p>(no elements)</p>
+<table cellspacing=\"0\" cellpadding=\"2\" border=\"1\">
+<tr><td><b>Name</b></td><td><b>Description</b></td><td><b>Unit</b></td></tr>
+<tr><td>T_source_internal</td><td>temperature of the heat source used for the COP</td><td>K</td></tr>
+<tr><td>T_supply_internal</td><td>supply temperature used for the COP (see section 7)</td><td>K</td></tr>
+<tr><td>Delta_T_internal</td><td>internal temperature difference between refrigerant and source or sink</td><td>K</td></tr>
+<tr><td>COP_Carnot</td><td>Carnot COP with internal temperature differences</td><td>-</td></tr>
+<tr><td>COP_Carnot_n</td><td>Carnot COP with internal temperature differences at the nominal point (T_supply_n, T_source_n)</td><td>-</td></tr>
+<tr><td>eta_HP</td><td>efficiency factor, ratio of COP to COP_Carnot</td><td>-</td></tr>
+<tr><td>COP (COP.y)</td><td>coefficient of performance</td><td>-</td></tr>
+<tr><td>COP_n</td><td>coefficient of performance at the nominal point</td><td>-</td></tr>
+<tr><td>Q_flow_n</td><td>nominal heat flow rate</td><td>W</td></tr>
+<tr><td>P_el_n</td><td>nominal and at the same time maximum electric power</td><td>W</td></tr>
+<tr><td>P_el (P_el.y)</td><td>electric power consumption</td><td>W</td></tr>
+<tr><td>p_min_rel</td><td>minimum compressor load relative to P_el_n</td><td>-</td></tr>
+<tr><td>P_min</td><td>minimum electric power</td><td>W</td></tr>
+<tr><td>Q_max, Q_min</td><td>maximum heat flow rate and heat flow rate at minimum load at the current COP</td><td>W</td></tr>
+</table>
 <p><b><span style=\"color: #008000;\">6. Governing Equations</span></b></p>
-<p>COP_Carnot=(T_set+Delta_T_internal)/max(2*Delta_T_internal, T_set + 2*Delta_T_internal - T_source_internal)</p>
-<p>COP=COP_Carnot*eta_HP</p>
+<pre>
+COP_Carnot   = (T_supply_internal + Delta_T_internal)/max(2*Delta_T_internal, T_supply_internal + 2*Delta_T_internal - T_source_internal)
+COP_Carnot_n = (T_supply_n + Delta_T_internal)/max(2*Delta_T_internal, T_supply_n + 2*Delta_T_internal - T_source_n)
+eta_HP       = COP_n/COP_Carnot_n                (useEta=false)
+eta_HP       = eta_n                             (useEta=true)
+COP          = eta_HP*COP_Carnot
+P_el_n       = Q_flow_n/(eta_HP*COP_Carnot_n)    (equals Q_flow_n/COP_n for useEta=false)
+Q_max        = P_el_n*COP
+Heat_output  = min(max(Q_flow_set, 0), Q_max)    (Q_flow_set delayed with T_inertia if useInertia=true)
+P_el         = Heat_output/COP
+P_min        = p_min_rel*P_el_n
+Q_min        = P_min*COP
+</pre>
+<p>With useEta=false, the model therefore reproduces COP = COP_n and, at full load, P_el = P_el_n at the nominal point.</p>
 <p><b><span style=\"color: #008000;\">7. Remarks for Usage</span></b></p>
-<p>(no remarks)</p>
+<ul>
+<li>Supply temperature T_supply_internal: with useHeatPort=true (default) and useFluidPorts=false, the temperature of the connected heat port is used. With useFluidPorts=true, the temperature at the fluid inlet is used (see section 3). If neither is active, T_set is used.</li>
+<li>Source temperature T_source_internal: by default the ambient temperature of simCenter (alternatively the ground temperature can be chosen for T_source). With use_T_source_input_K=true, it is taken from the input T_source_input_K.</li>
+<li>Nominal data: set Q_flow_n and COP_n together with T_source_n and T_supply_n of the same rating point. Alternatively, set useEta=true and specify the efficiency factor eta_n directly; COP_n is not used then.</li>
+<li>Set points above Q_max are cut. Controllers can use the outputs Q_max and Q_min (e.g. TransiEnt.Consumer.Heat.SpaceHeating.Heating).</li>
+<li>The default of useFluidPorts is false. Models using the fluid ports have to set useFluidPorts=true explicitly.</li>
+<li>The replaceable PowerBoundaryModel has to match the replaceable PowerPortModel.</li>
+</ul>
 <p><b><span style=\"color: #008000;\">8. Validation</span></b></p>
-<p>not validated yet</p>
+<p>Not validated yet. Test models: TransiEnt.Producer.Heat.Power2Heat.Heatpump.Check.CheckHeatpump and TransiEnt.Producer.Heat.Power2Heat.Heatpump.Check.TestHeatPump_DHN.</p>
 <p><b><span style=\"color: #008000;\">9. References</span></b></p>
-<p>(no remarks)</p>
+<p>EN 14511: Air conditioners, liquid chilling packages and heat pumps for space heating and cooling and process chillers, with electrically driven compressors (rating conditions for Q_flow_n and COP_n)</p>
+<p>EN 12831: Energy performance of buildings - Method for calculation of the design heat load (design outdoor temperature, default of T_source_n)</p>
 <p><b><span style=\"color: #008000;\">10. Version History</span></b></p>
 <p>Model from TransiEnt 1.1.0 modified by Anne Hagemeier (anne.hagemeier@umsicht.fraunhofer.de), Jan 2019</p>
+<p>Model modified by Markus Gillner (markus.gillner@tuhh.de), Dec 2026: function COP_c replaced by the variables COP_Carnot and COP_Carnot_n; eta_HP is normalized with the same Carnot COP (including Delta_T_internal) as used in operation, so that COP=COP_n at nominal conditions; P_min derived from P_el_n; documentation extended</p>
 </html>"));
 end Heatpump;
