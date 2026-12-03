@@ -1,4 +1,4 @@
-﻿within TransiEnt.Producer.Heat.Power2Heat.Heatpump.Check;
+within TransiEnt.Producer.Heat.Power2Heat.Heatpump.Check;
 model TestHeatPump_DHN "Test model for the heat pump for the DHN simulations"
 
 //________________________________________________________________________________//
@@ -35,7 +35,6 @@ model TestHeatPump_DHN "Test model for the heat pump for the DHN simulations"
 
   TransiEnt.Producer.Heat.Power2Heat.Heatpump.Heatpump_DHN heatpump1(
     Delta_T_internal(displayUnit="K"),
-    COP_n=3.7,
     P_el_max(displayUnit="kW") = 300000) annotation (Placement(transformation(extent={{-46,-146},{-26,-126}})));
   Modelica.Blocks.Sources.RealExpression realExpression3(y=60 + 273.15)
                                                              annotation (Placement(transformation(extent={{-94,-104},{-74,-84}})));
